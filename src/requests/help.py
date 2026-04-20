@@ -121,7 +121,7 @@ def info():
         "version": get_module_version(cryptography),
     }
     idna_info = {
-        "version": get_module_version(idna),
+        "version": get_module_version(idna) or "",
     }
 
     system_ssl = ssl.OPENSSL_VERSION_NUMBER
