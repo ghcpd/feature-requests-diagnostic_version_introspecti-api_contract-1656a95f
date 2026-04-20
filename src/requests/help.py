@@ -118,10 +118,10 @@ def info():
             "openssl_version": f"{OpenSSL.SSL.OPENSSL_VERSION_NUMBER:x}",
         }
     cryptography_info = {
-        "version": get_module_version(cryptography),
+        "version": get_module_version(cryptography) or "",
     }
     idna_info = {
-        "version": get_module_version(idna),
+        "version": get_module_version(idna) or "",
     }
 
     system_ssl = ssl.OPENSSL_VERSION_NUMBER
