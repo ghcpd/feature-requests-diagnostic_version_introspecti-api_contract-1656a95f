@@ -1,0 +1,60 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: psf/requests
+- Local repo: /tmp/bugbash_feature-requests-diagnostic_version_introspecti-api_contract-1656a95f_goldeneye_o4fqh00l/repo  (read & edit files here)
+- Docker container: bugbash-ce540c07  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Debug info output changed — idna version now shows as null
+
+After upgrading to the latest version of requests, I noticed the JSON output from the debug/diagnostic info has changed in a way that breaks my tooling.
+
+I have a CI health-check script that pulls the dependency report from requests and checks whether all the expected libraries are present. It parses the JSON and does basic string checks on each version value. Since the upgrade, the script crashes because the `idna` version field sometimes comes back as `null` instead of an empty string.
+
+Previously, when the idna version couldn't be determined, the output looked like:
+```json
+{"idna": {"version": ""}}
+```
+
+Now it looks like:
+```json
+{"idna": {"version": null}}
+```
+
+This is a problem because my code does `.startswith()` and `.split('.')` on that value, and you can't call string methods on null/None.
+
+I'm running Python 3.10.12 on Ubuntu 22.04. Not sure if this is related to the idna package version itself — I tried upgrading and downgrading idna but it didn't help. Maybe something changed in how requests collects version info from its dependencies? Could also be a packaging issue on my end, but I haven't changed anything else in my environment.
+
+It also looks like the `using_charset_normalizer` field might have changed behavior too but I'm less sure about that one — I have both chardet and charset_normalizer installed and it used to report `false` but now reports `true`. Not sure if that's intentional.
+
+Would be great if the version fields kept a consistent type (always string, never null) so downstream consumers don't break.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ce540c07 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-requests-diagnostic_version_introspecti-api_contract-1656a95f_goldeneye_o4fqh00l/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ce540c07 bash -c "cd /repo && python3 -m pytest tests/test_help.py::test_idna_without_version_attribute -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-requests-diagnostic_version_introspecti-api_contract-1656a95f_goldeneye_o4fqh00l/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-requests-diagnostic_version_introspecti-api_contract-1656a95f_goldeneye_o4fqh00l/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ce540c07 bash -c "cd /repo && python3 -m pytest tests/test_help.py::test_idna_without_version_attribute -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-requests-diagnostic_version_introspecti-api_contract-1656a95f_goldeneye_o4fqh00l/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

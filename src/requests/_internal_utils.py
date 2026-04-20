@@ -55,15 +55,15 @@ def get_module_version(module):
     """Retrieve the version string from a module in a consistent manner.
 
     Looks for ``__version__`` on *module* and returns it as a stripped
-    string.  Returns ``None`` when the attribute is missing or the
+    string. Returns an empty string when the attribute is missing or the
     module reference itself is ``None``.
 
     :param module: An imported module (or ``None``).
-    :rtype: str or None
+    :rtype: str
     """
     if module is None:
-        return None
-    version = getattr(module, "__version__", None)
-    if version is not None:
-        version = str(version).strip()
-    return version
+        return ""
+    version = getattr(module, "__version__", "")
+    if version is None:
+        return ""
+    return str(version).strip()

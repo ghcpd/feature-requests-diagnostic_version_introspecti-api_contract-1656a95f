@@ -100,21 +100,17 @@ def info():
         }
 
     implementation_info = _implementation()
-    urllib3_info = {"version": urllib3.__version__}
-    charset_normalizer_info = {"version": None}
-    chardet_info = {"version": None}
-    if charset_normalizer:
-        charset_normalizer_info = {"version": charset_normalizer.__version__}
-    if chardet:
-        chardet_info = {"version": chardet.__version__}
+    urllib3_info = {"version": get_module_version(urllib3)}
+    charset_normalizer_info = {"version": get_module_version(charset_normalizer)}
+    chardet_info = {"version": get_module_version(chardet)}
 
     pyopenssl_info = {
-        "version": None,
+        "version": get_module_version(OpenSSL),
         "openssl_version": "",
     }
     if OpenSSL:
         pyopenssl_info = {
-            "version": OpenSSL.__version__,
+            "version": get_module_version(OpenSSL),
             "openssl_version": f"{OpenSSL.SSL.OPENSSL_VERSION_NUMBER:x}",
         }
     cryptography_info = {
@@ -135,7 +131,7 @@ def info():
         "implementation": implementation_info,
         "system_ssl": system_ssl_info,
         "using_pyopenssl": pyopenssl is not None,
-        "using_charset_normalizer": charset_normalizer is not None,
+        "using_charset_normalizer": char_backend["name"] == "charset_normalizer",
         "char_detection_backend": char_backend["name"],
         "pyOpenSSL": pyopenssl_info,
         "urllib3": urllib3_info,
