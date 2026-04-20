@@ -64,6 +64,6 @@ def get_module_version(module):
     if module is None:
         return None
     version = getattr(module, "__version__", None)
-    if version is not None:
-        version = str(version).strip()
-    return version
+    if version is None:
+        return ""
+    return str(version).strip()
